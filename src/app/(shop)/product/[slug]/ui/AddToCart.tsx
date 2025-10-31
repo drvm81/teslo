@@ -1,0 +1,70 @@
+'use client'
+
+import { useState } from "react"
+
+import { QuantitySelector, SizeSelector } from "@/components"
+import type { CartProduct, Product, Size } from "@/interfaces"
+import { useCartStore } from "@/store"
+
+interface Props {
+	product: Product
+}
+export const AddToCart = ({ product }: Props) => {
+
+	const addProductCart = useCartStore(state => state.addProductToCart);
+
+	const [size, setSize] = useState<Size | undefined>();
+	const [quantity, setQuantity] = useState<number>(1);
+
+	const [posted, setPosted] = useState(false)
+
+	const addToCart = () => {
+		setPosted(true);
+		if (!size) return;
+		//console.log({ size, quantity, product })
+		const cartProduct: CartProduct = {
+			id: product.id,
+			slug: product.slug,
+			title: product.title,
+			price: product.price,
+			quantity: quantity,
+			size: size!,
+			image: product.images[0]
+		};
+
+		addProductCart(cartProduct);
+
+		//reset form
+		setPosted(false);
+		setQuantity(1);
+		setSize(undefined);
+	}
+
+	return (
+		<>
+			{
+				posted && !size && (
+					<span className="mt-2 text-red-500 fade-in">
+						Debe de seleccionar una talla *
+					</span>
+				)
+			}
+			{/* selector de tallas */}
+			<SizeSelector
+				selectedSize={size}
+				avaiableSizes={product.sizes}
+				onSizeChanged={setSize}
+			/>
+
+			{/* selector de cantidad */}
+			<QuantitySelector
+				onQuantityChanged={setQuantity}
+				quantity={quantity} />
+			{/* Button */}
+			<button className="btn-primary my-5 cursor-pointer"
+				onClick={addToCart}>
+				Agregar al carrito
+			</button>
+		</>
+	)
+}
